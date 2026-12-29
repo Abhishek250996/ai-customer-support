@@ -1,4 +1,3 @@
-
 name: Build and Deploy AI Customer Support
 
 on:
@@ -38,6 +37,12 @@ jobs:
           push: true
           tags: abhi250996/ai-customer-support-worker:latest
 
+      - name: Build and push Dashboard image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./dahboard
+          push: true
+          tags: abhi250996/ai-customer-support-dashboard:latest
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -53,7 +58,7 @@ jobs:
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "$INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
-            --parameters 'commands=["cd /home/ubuntu && sudo docker compose pull api worker && sudo docker compose up -d api"]' \
+            --parameters 'commands=["cd /home/ubuntu && sudo docker compose pull api dashboard && sudo docker compose up -d api dashboard"]' \
             --query "Command.CommandId" \
             --output text)
 
@@ -68,28 +73,3 @@ jobs:
             --instance-id "$INSTANCE_ID" \
             --query "StandardOutputContent" \
             --output text
-
-      - name: Debug OIDC claims
-        shell: bash
-        run: |
-          TOKEN_RESPONSE=$(curl -sS \
-            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
-
-          export OIDC_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.value')
-
-          python - <<'PY'
-          import os, json, base64
-
-          token = os.environ["OIDC_TOKEN"]
-          payload = token.split(".")[1]
-          payload += "=" * (-len(payload) % 4)
-
-          claims = json.loads(base64.urlsafe_b64decode(payload))
-
-          for key in ["iss", "aud", "sub", "repository", "ref"]:
-              print(f"{key}: {claims.get(key)}")
-          PY
-        env:
-          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
-          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
