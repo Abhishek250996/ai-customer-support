@@ -40,7 +40,7 @@ jobs:
       - name: Build and push Dashboard image
         uses: docker/build-push-action@v6
         with:
-          context: ./dahboard
+          context: ./dashboard
           push: true
           tags: abhi250996/ai-customer-support-dashboard:latest
 
