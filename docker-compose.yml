@@ -2,7 +2,7 @@
 services:
 
   api:
-    build: .
+    image: abhi250996/ai-customer-support-api:latest
     container_name: ai-customer-api
     command:
       - ./.venv/bin/uvicorn
@@ -12,13 +12,13 @@ services:
       - --port
       - "8000"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - .env
     restart: unless-stopped
 
   worker:
-    build: .
+    image: abhi250996/ai-customer-support-worker:latest
     container_name: ai-customer-worker
     command:
       - ./.venv/bin/python
@@ -29,6 +29,3 @@ services:
     restart: unless-stopped
     profiles:
       - worker
-
-
-
