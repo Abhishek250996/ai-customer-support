@@ -30,8 +30,6 @@ Thumbs.db
 # Git
 .git/
 
-# Logs
+# Logs and temporary files
 *.log
-
-# Temporary files
 *.tmp
