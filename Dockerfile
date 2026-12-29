@@ -1,4 +1,10 @@
 
+FROM node:22-slim AS dashboard
+WORKDIR /dashboard
+COPY dashboard/package.json dashboard/package-lock.json ./
+RUN npm ci
+COPY dashboard/ ./
+RUN npm run build
 # Step 1: Python base image
 FROM python:3.13-slim
 
