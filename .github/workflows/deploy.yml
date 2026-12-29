@@ -38,11 +38,13 @@ jobs:
           push: true
           tags: abhi250996/ai-customer-support-worker:latest
 
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ap-south-1
+          role-skip-session-tagging: true
 
       - name: Deploy on EC2 using SSM
         env:
